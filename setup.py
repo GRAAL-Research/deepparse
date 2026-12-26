@@ -42,7 +42,7 @@ def main():
     print("Building version", version)
     write_version_python_file(version)
 
-    packages = find_packages()
+    packages = find_packages(include=["deepparse", "deepparse.*"])
     setup(
         name="deepparse",
         version=version,

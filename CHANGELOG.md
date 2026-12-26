@@ -606,3 +606,6 @@
 
 - Fix the application crashing at startup with `sentry-sdk` 3 (`TypeError: Unknown option 'profiles_sample_rate'`):
   the `app` and `all` extras now require `sentry-sdk<3`.
+- Ship the REST API (`deepparse.app`) in the package: it was missing from the wheel, so `pip install deepparse[app]`
+  installed the dependencies without the application.
+- No longer install the `tests` package along with Deepparse.

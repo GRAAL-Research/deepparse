@@ -95,7 +95,7 @@ def main():
             "app": [
                 "fastapi[all]>=0.109.1",
                 "uvicorn>=0.22.0",
-                "sentry-sdk[fastapi]>=2.0.0,<3",
+                "sentry-sdk[fastapi]>=3.0.1,<4",
                 "python-decouple>=3.8",
                 "model2vec",
             ],
@@ -105,7 +105,7 @@ def main():
                 "model2vec",  # model2vec embeddings
                 "fastapi[all]>=0.109.1",  # app requirements
                 "uvicorn>=0.22.0",
-                "sentry-sdk[fastapi]>=2.0.0,<3",
+                "sentry-sdk[fastapi]>=3.0.1,<4",
                 "python-decouple>=3.8",
                 "black",  # code formatting requirements
                 "pylint",

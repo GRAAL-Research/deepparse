@@ -609,3 +609,10 @@
 - Ship the REST API (`deepparse.app`) in the package: it was missing from the wheel, so `pip install deepparse[app]`
   installed the dependencies without the application.
 - No longer install the `tests` package along with Deepparse.
+
+## 1.0.2
+
+- Stop sending parsed addresses to Sentry. When `SENTRY_DSN` was set, the local variables of an error's stack trace
+  could include the request addresses, headers and cookies.
+- Require `sentry-sdk` 3 for the `app` and `all` extras. `SENTRY_PROFILES_SAMPLE_RATE` now applies to the process as a
+  whole (drawn once at startup) instead of to each transaction.

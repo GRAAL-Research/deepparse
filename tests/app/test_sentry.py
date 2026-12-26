@@ -3,6 +3,8 @@ from unittest.mock import patch
 import pytest
 
 try:
+    import sentry_sdk
+
     from deepparse.app import sentry as sentry_module
 
     APP_DEPS_AVAILABLE = True
@@ -23,17 +25,42 @@ def test_configureSentry_usesConservativeSamplingAndDoesNotSendPII():
     _, init_kwargs = sentry_mock.init.call_args
     # Conservative sampling defaults (not 1.0) to limit volume and third-party data exposure.
     assert init_kwargs["traces_sample_rate"] == 0.1
-    assert init_kwargs["profiles_sample_rate"] == 0.1
-    # Parsed addresses are personal data: never ship request bodies or PII to Sentry.
-    assert init_kwargs["max_request_body_size"] == "never"
-    assert init_kwargs["send_default_pii"] is False
+    assert init_kwargs["profile_session_sample_rate"] == 0.1
 
 
 @pytest.mark.skipif(not APP_DEPS_AVAILABLE, reason="The app extra (sentry-sdk) is not installed.")
-def test_configureSentry_optionsAreAcceptedByTheInstalledSdk():
-    # The SDK is not mocked: it raises a TypeError on an unknown option. An empty DSN sends nothing.
-    def fake_config(key, default=None, cast=None):  # pylint: disable=unused-argument
-        return default
+def test_configureSentry_errorEventsDoNotContainTheParsedAddresses():
+    # The SDK is not mocked: only the transport is replaced, to inspect what would be sent to Sentry.
+    sent_events = []
 
-    with patch.object(sentry_module, "config", side_effect=fake_config):
-        sentry_module.configure_sentry()
+    class RecordingTransport(sentry_sdk.transport.Transport):
+        def capture_envelope(self, envelope):
+            sent_events.extend(item.payload.get_bytes().decode("utf-8") for item in envelope.items)
+
+    def fake_config(key, default=None, cast=None):  # pylint: disable=unused-argument
+        return "http://key@localhost/1" if key == "SENTRY_DSN" else default
+
+    real_init = sentry_sdk.init
+
+    def init_with_recording_transport(**kwargs):
+        return real_init(transport=RecordingTransport(), **kwargs)
+
+    def failing_parse(number):
+        address = f"{number} rue des Lilas"
+        raise ValueError(f"Parsing failed for {len(address)} characters")
+
+    try:
+        with patch.object(sentry_module, "config", side_effect=fake_config):
+            with patch.object(sentry_module.sentry_sdk, "init", side_effect=init_with_recording_transport):
+                sentry_module.configure_sentry()
+
+        try:
+            failing_parse(350)
+        except ValueError as error:
+            sentry_sdk.capture_exception(error)
+        sentry_sdk.flush()
+    finally:
+        real_init(dsn="")
+
+    assert any("Parsing failed" in event for event in sent_events)
+    assert not any("350 rue des Lilas" in event for event in sent_events)

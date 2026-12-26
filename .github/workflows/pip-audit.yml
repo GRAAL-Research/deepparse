@@ -23,5 +23,12 @@ jobs:
           pip install -e .[all]
           pip install pip-audit
       - name: Run pip-audit
+        # Ignored advisories, all on transitive development dependencies that cannot be upgraded yet. Remove them as
+        # soon as a fix can be installed.
+        #   CVE-2026-144963, CVE-2026-144966: docutils, fixed in 0.23.1, but Sphinx requires docutils<0.23 on 3.12.
+        #   CVE-2026-137940: Pillow (through TensorBoard), no fixed release yet. Deepparse does not use ImageMath.
         run: |
-          pip-audit --desc --skip-editable
+          pip-audit --desc --skip-editable \
+            --ignore-vuln CVE-2026-144963 \
+            --ignore-vuln CVE-2026-144966 \
+            --ignore-vuln CVE-2026-137940

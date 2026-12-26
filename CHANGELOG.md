@@ -601,3 +601,8 @@
   `FASTTEXT_AVAILABLE`, and the internal helpers and constants reachable as `deepparse.<name>` but not in
   `deepparse.__all__` (e.g. `deepparse.weights_init`, `deepparse.MODEL_REPO_IDS`): import them from their own module
   (e.g. `deepparse.weights_tools`, `deepparse.download_tools`).
+
+## 1.0.1
+
+- Fix the application crashing at startup with `sentry-sdk` 3 (`TypeError: Unknown option 'profiles_sample_rate'`):
+  the `app` and `all` extras now require `sentry-sdk<3`.

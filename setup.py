@@ -42,7 +42,7 @@ def main():
     print("Building version", version)
     write_version_python_file(version)
 
-    packages = find_packages()
+    packages = find_packages(include=["deepparse", "deepparse.*"])
     setup(
         name="deepparse",
         version=version,
@@ -95,7 +95,7 @@ def main():
             "app": [
                 "fastapi[all]>=0.109.1",
                 "uvicorn>=0.22.0",
-                "sentry-sdk[fastapi]>=2.0.0",
+                "sentry-sdk[fastapi]>=2.0.0,<3",
                 "python-decouple>=3.8",
                 "model2vec",
             ],
@@ -105,7 +105,7 @@ def main():
                 "model2vec",  # model2vec embeddings
                 "fastapi[all]>=0.109.1",  # app requirements
                 "uvicorn>=0.22.0",
-                "sentry-sdk[fastapi]>=2.0.0",
+                "sentry-sdk[fastapi]>=2.0.0,<3",
                 "python-decouple>=3.8",
                 "black",  # code formatting requirements
                 "pylint",
